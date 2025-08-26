@@ -31,7 +31,8 @@ const Navbar = () => {
       <div className="max-w-[1440px] mx-auto flex items-center justify-between py-3 px-4 sm:px-5">
         {/* Logo */}
         <Link to="/" className="flex items-center">
-          <img src={assets.logo} className="h-6 sm:h-5" alt="Logo" />
+          <img src={assets.logo} className="h-10" alt="Logo" />
+          {/* <h1>Urban Cart</h1> */}
         </Link>
 
         {/* Desktop Menu */}

@@ -4,7 +4,7 @@ import "dotenv/config";
 import connectDB from "./config/mongoDB.js";
 import connectCloudinary from "./config/cloudinary.js";
 
-import { clerkMiddleware, requireAuth, getAuth } from "@clerk/express";
+import { clerkMiddleware } from "@clerk/express";
 
 import userRouter from "./routes/userRoute.js";
 import productRouter from "./routes/productRoute.js";
@@ -19,29 +19,24 @@ const port = process.env.PORT || 4000;
 // Connect DBs
 connectDB();
 connectCloudinary();
-// ✅ Must be before all API routes
-app.use(clerkMiddleware());
 
 // Middlewares
-app.use(express.json());
 app.use(cors());
+app.use(express.json());
 
-// ✅ Example protected route (Clerk required)
-
-app.use(clerkMiddleware());
-
-
-
-// API Endpoints
-app.use("/api/user", userRouter);
+// Clerk ✅ only for protected routes
+app.use("/api/user", clerkMiddleware(), userRouter);
 app.use("/api/product", productRouter);
 app.use("/api/cart", cartRouter);
-app.use("/api/order", orderRouter);
+app.use("/api/order", clerkMiddleware(), orderRouter);
+
+// ❌ DO NOT put clerkMiddleware() on seller routes
+// Seller needs to signup/login without Clerk
 app.use("/api/seller", sellerRouter);
 
 // Default route
 app.get("/", (req, res) => {
-  res.send("API Working");
+  res.send("API Working ✅");
 });
 
 // Start server

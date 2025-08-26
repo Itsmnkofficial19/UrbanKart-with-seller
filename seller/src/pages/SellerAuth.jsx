@@ -22,7 +22,7 @@ const SellerAuth = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await axios.post(`${backendUrl}/seller/login`, {
+      const { data } = await axios.post(`${backendUrl}/api/seller/login`, {
         email: loginEmail,
         password: loginPassword,
       });
@@ -42,7 +42,7 @@ const SellerAuth = () => {
   const handleSignup = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await axios.post(`${backendUrl}/seller/signup`, {
+      const { data } = await axios.post(`${backendUrl}/api/seller/signup`, {
         name,
         shopName,
         gst,

@@ -4,7 +4,6 @@ import userModel from "../models/userModel.js";
 import razorpay from "razorpay";
 import Cart from "../models/cartModel.js"; // correct path
 
-
 const currency = "INR";
 const razorpayInstance = new razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -13,69 +12,77 @@ const razorpayInstance = new razorpay({
 
 // ✅ COD Order
 const placedOrder = async (req, res) => {
-    try {
-        const { userId } = req.auth();
-        const { items, amount, address } = req.body;
+  try {
+    const { userId } = req.auth();
+    const { items, amount, address } = req.body;
 
-        const orderData = {
-            userId,
-            items,
-            address,
-            amount,
-            paymentMethod: "COD",
-            payment: false,
-            date: Date.now(),
-            status: "Pending"
-        };
+    const orderData = {
+      userId,
+      items,
+      address,
+      amount,
+      paymentMethod: "COD",
+      payment: false,
+      date: Date.now(),
+      status: "Pending",
+    };
 
-        await orderModel.create(orderData);
+    await orderModel.create(orderData);
 
-        // ✅ Clear cart in both userModel and Cart collection
-        await userModel.findByIdAndUpdate(userId, { cartData: {} });
-        await Cart.findOneAndUpdate({ userId }, { products: [] });
+    // ✅ Clear cart in both userModel and Cart collection
+    await userModel.findByIdAndUpdate(userId, { cartData: {} });
+    await Cart.findOneAndUpdate({ userId }, { products: [] });
 
-        res.json({ success: true, message: "Order Placed (COD)" });
-    } catch (error) {
-        res.json({ success: false, message: error.message });
-    }
+    res.json({ success: true, message: "Order Placed (COD)" });
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
 };
 
-// ✅ Verify Razorpay Payment
 const verifyRazorpay = async (req, res) => {
-    try {
-        const { userId } = req.auth();
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, items, address, amount } = req.body;
+  try {
+    const { userId } = req.auth();
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      items,
+      address,
+      amount,
+    } = req.body;
 
-        const generatedSignature = crypto
-            .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-            .update(razorpay_order_id + "|" + razorpay_payment_id)
-            .digest("hex");
+    const generatedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(razorpay_order_id + "|" + razorpay_payment_id)
+      .digest("hex");
 
-        if (generatedSignature === razorpay_signature) {
-            await orderModel.create({
-                userId,
-                items,
-                address,
-                amount,
-                paymentMethod: "Razorpay",
-                payment: true,
-                date: Date.now(),
-                razorpayOrderId: razorpay_order_id,
-                razorpayPaymentId: razorpay_payment_id,
-                status: "Paid"
-            });
+    console.log("Generated:", generatedSignature);
+    console.log("Received :", razorpay_signature);
 
-            // ✅ Clear cart in both userModel and Cart collection
-            await userModel.findByIdAndUpdate(userId, { cartData: {} });
-            await Cart.findOneAndUpdate({ userId }, { products: [] });
+    if (generatedSignature === razorpay_signature?.toLowerCase()) {
+      await orderModel.create({
+        userId,
+        items,
+        address,
+        amount,
+        paymentMethod: "Razorpay",
+        payment: true,
+        date: Date.now(),
+        razorpayOrderId: razorpay_order_id,
+        razorpayPaymentId: razorpay_payment_id,
+        status: "Paid",
+      });
 
-            res.json({ success: true, message: "Payment Verified & Order Placed" });
-        } else {
-            res.json({ success: false, message: "Payment Verification Failed" });
-        }
-    } catch (error) {
-        res.json({ success: false, message: error.message });
+      await userModel.findByIdAndUpdate(userId, { cartData: {} });
+      await Cart.findOneAndUpdate({ userId }, { products: [] });
+
+      res.json({ success: true, message: "Payment Verified & Order Placed" });
+    } else {
+      res.json({ success: false, message: "Payment Verification Failed" });
     }
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
 };
 
 // ✅ Razorpay Order
@@ -128,16 +135,21 @@ const updateStatus = async (req, res) => {
   }
 };
 
-
 // User: Cancel order
 const cancelOrder = async (req, res) => {
   try {
     const { orderId } = req.body;
     const order = await orderModel.findById(orderId);
-    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+    if (!order)
+      return res
+        .status(404)
+        .json({ success: false, message: "Order not found" });
 
     if (order.status.toLowerCase() === "delivered")
-      return res.status(400).json({ success: false, message: "Delivered orders cannot be canceled" });
+      return res.status(400).json({
+        success: false,
+        message: "Delivered orders cannot be canceled",
+      });
 
     order.cancelRequested = true;
     await order.save();
@@ -152,10 +164,16 @@ const returnOrder = async (req, res) => {
   try {
     const { orderId } = req.body;
     const order = await orderModel.findById(orderId);
-    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+    if (!order)
+      return res
+        .status(404)
+        .json({ success: false, message: "Order not found" });
 
     if (order.status.toLowerCase() !== "delivered")
-      return res.status(400).json({ success: false, message: "Only delivered orders can be returned" });
+      return res.status(400).json({
+        success: false,
+        message: "Only delivered orders can be returned",
+      });
 
     order.returnRequested = true;
     await order.save();
@@ -170,7 +188,10 @@ const approveRequest = async (req, res) => {
   try {
     const { orderId, type } = req.body; // type = "cancel" || "return"
     const order = await orderModel.findById(orderId);
-    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+    if (!order)
+      return res
+        .status(404)
+        .json({ success: false, message: "Order not found" });
 
     if (type === "cancel") {
       order.cancelApproved = true;
@@ -188,8 +209,6 @@ const approveRequest = async (req, res) => {
   }
 };
 
-
-
 export {
   placedOrder,
   placedOrderRazorpay,
@@ -199,5 +218,5 @@ export {
   updateStatus,
   cancelOrder,
   returnOrder,
-  approveRequest
+  approveRequest,
 };

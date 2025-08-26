@@ -54,6 +54,9 @@ import p_img50 from './p_img50.png'
 import p_img51 from './p_img51.png'
 import p_img52 from './p_img52.png'
 import video from './video.mp4'
+import bannerOne from './banner-1.png'
+import bannerTwo from './banner-1.png'
+import bannerThree from './banner-1.png'
 
 import logo from './logo.png'
 import hero_img from './hero_img.png'
@@ -93,7 +96,10 @@ export const assets = {
     contact_img,
     razorpay_logo,
     stripe_logo,
-    cross_icon
+    cross_icon,
+    bannerOne,
+    bannerTwo,
+    bannerThree
 }
 
 export const products = [

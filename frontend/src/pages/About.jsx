@@ -1,17 +1,13 @@
 import React from 'react';
-import video from '../assets/video.mp4';
 
 const About = () => {
   return (
     <div className="px-6 sm:px-12 lg:px-24 py-16 bg-white font-sans">
       <div className="flex flex-col lg:flex-row items-center gap-12 mb-24">
         {/* Video */}
-        <video
-          src={video}
-          autoPlay
-          loop
-          muted
-          controls
+
+        <img
+          src={"https://images.unsplash.com/photo-1536825211030-094de935f680?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"}
           className="w-full lg:w-[500px] rounded-lg shadow-lg"
         />
         {/* Text */}
@@ -26,7 +22,7 @@ const About = () => {
 
           <h3 className="text-2xl font-bold mb-4 text-gray-800">Our Mission</h3>
           <p className="text-gray-600 leading-relaxed">
-            Our mission at Shoppio is to empower customers with choice, convenience,
+            Our mission at UrbanKart is to empower customers with choice, convenience,
             and confidence. We're dedicated to providing a seamless shopping experience
             that exceeds expectations, from browsing and ordering to delivery and beyond.
           </p>

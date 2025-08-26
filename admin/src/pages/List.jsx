@@ -3,8 +3,11 @@ import React, { useEffect, useState } from "react";
 import { backendUrl, currency } from "../App";
 import { toast } from "react-toastify";
 
-const List = ({ token }) => {
+const List = () => {
   const [list, setList] = useState([]);
+
+  // ✅ token localStorage se uthaya
+  const token = localStorage.getItem("token");
 
   const fetchList = async () => {
     try {
@@ -27,7 +30,15 @@ const List = ({ token }) => {
       const response = await axios.post(
         `${backendUrl}/api/product/remove`,
         { id },
-        { headers: { token } }
+        {
+          headers: {
+            // 🔑 Backend ke hisaab se dono me se ek chalega
+            // Agar authMiddleware me req.headers.authorization hai → use Bearer
+            Authorization: `Bearer ${token}`,
+            // Agar backend req.headers.token use karta hai → niche wala enable karo
+            // token: token,
+          },
+        }
       );
 
       if (response.data.success) {
@@ -38,7 +49,7 @@ const List = ({ token }) => {
       }
     } catch (error) {
       console.error(error);
-      toast.error(error.message);
+      toast.error(error.response?.data?.message || error.message);
     }
   };
 
